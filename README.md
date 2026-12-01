@@ -179,6 +179,11 @@ Both prefer the repo `.venv` if it exists, else fall back to system `python3`.
   (`curl http://localhost:5013/`) and raise `http.timeout` if the lab is slow.
   DVGA defaults to **port 5013** — make sure the container/host is publishing
   that port (`docker run -p 5013:5013 ...`).
+- **Cap DVGA's memory.** The attack/DoS scripts send intentionally heavy GraphQL
+  queries (deep nesting, batching). With no cap, DVGA can use up the host's
+  RAM + swap and hang the whole VM. Run it with a limit, e.g.
+  `docker run -d --name dvga --memory 768m --memory-swap 768m -p 5013:5013 -e WEB_HOST=0.0.0.0 dolevf/dvga:latest`
+  (or `podman update --memory 768m --memory-swap 768m dvga` on an existing container).
 
 ## Notes
 
