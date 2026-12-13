@@ -19,6 +19,7 @@ as findings.
 | File | Purpose |
 |------|---------|
 | `dvga_traffic.py` | The main traffic generator (warmup + findings). |
+| `dvga_learning_warmup.py` | Learning-period warmup: pushes every DVGA GraphQL operation through API learning with many distinct consumers (`--consumers 2200 --threads 3`). |
 | `dvga_common.py` | Shared helpers (config, GraphQL transport, login, JWT forging, consumers, stats). |
 | `dvga_config.yaml` | All options live here — edit this, not the scripts. |
 | `dvga_users_cycle.py` | Normal account-cycle traffic (create user, login, `me`, user list). |
@@ -31,6 +32,7 @@ as findings.
 | `run_baseline_hourly.sh` | Hourly runner for the baseline scripts. |
 | `requirements.txt` | Python dependencies. |
 | `dvga_schema.graphql` | The DVGA GraphQL schema (reference for the operations). |
+| `dvga-introspection.json` | Full introspection result (JSON) saved from the live DVGA: 12 queries, 7 mutations, 1 subscription. |
 | `README.md` | This file. |
 
 ## Prerequisites
