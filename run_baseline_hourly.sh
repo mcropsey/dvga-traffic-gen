@@ -33,3 +33,4 @@ fi
 
     echo "[$TIMESTAMP] Baseline training run complete"
 } >> "$LOG_FILE" 2>&1
+"$(dirname "$(readlink -f "$0")")/run_learning_slice.sh"

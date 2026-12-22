@@ -9,3 +9,5 @@ __pycache__/
 *.bak
 *.bak-*
 *.bak.*
+.learning.lock
+.learning_next_idx

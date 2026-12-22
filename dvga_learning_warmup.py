@@ -48,6 +48,10 @@ FIRST_OCTETS = [24, 50, 67, 68, 69, 71, 73, 75, 76, 96, 97, 98, 99, 107, 108, 17
 
 IMPORT_TARGET = {"scheme": "http", "host": "192.168.1.101", "port": 5000, "path": "/"}
 UPLOAD_SLOTS = 10
+# --normal-only: ops whose only use is exploit-shaped (OS command / SSRF /
+# schema introspection) are skipped so the run is pure normal-user traffic.
+NORMAL_ONLY_SKIP = {"systemDiagnostics", "systemDebug", "importPaste", "__schema", "__type"}
+SKIP_OPS: set = set()
 HOST_HEADER = "dvga.cropseyit.com"
 
 _lock = threading.Lock()
@@ -80,6 +84,8 @@ def journey(idx: int, base: str, cfg: dict, tout: float, verbose: bool) -> None:
     }
 
     def q(op, query, variables=None):
+        if op in SKIP_OPS:
+            return None
         r = dv.graphql(base, query, variables, cfg, hdrs, tout)
         record(op, r)
         if verbose and (r is None or not dv.gql_ok(r)):
@@ -162,13 +168,17 @@ def main():
     ap.add_argument("--base", default="http://192.168.1.100",
                     help="Kong proxy by IP (never DNS: dvga.cropseyit.com has Cloudflare AAAA records)")
     ap.add_argument("--host-header", default=HOST_HEADER)
+    ap.add_argument("--normal-only", action="store_true",
+                    help="skip " + ", ".join(sorted(NORMAL_ONLY_SKIP)))
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args()
 
+    if a.normal_only:
+        SKIP_OPS.update(NORMAL_ONLY_SKIP)
     HOST_HEADER = a.host_header
     cfg = dv.load_config(a.config)
     base, tout = a.base.rstrip("/"), dv.timeout(cfg)
-    if "cropseyit.com" in base:
+    if "cropseyit.com" in base and "-mikec." not in base:  # -mikec names are A-only (LAN/WAN :30000)
         raise SystemExit("use the Kong IP for --base; the hostname can resolve to Cloudflare (IPv6)")
 
     idxs = range(a.start, a.start + a.consumers)
