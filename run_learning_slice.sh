@@ -4,8 +4,8 @@
 set -u
 cd "$(dirname "$(readlink -f "$0")")"
 N="${1:-${LEARN_CONSUMERS:-25}}"
-BASE="${DVGA_BASE_URL:-http://dvga-mikec.cropseyit.com:30000}"
-HOST="${BASE#*://}"; HOST="${HOST%%[:/]*}"
+BASE="${DVGA_BASE_URL:-http://192.168.1.100}"   # Kong .100; the warmup refuses the hostname
+HOST="${DVGA_HOST_HEADER:-dvga.cropseyit.com}"
 PY=python3; [ -x .venv/bin/python3 ] && PY=.venv/bin/python3
 exec 9>.learning.lock; flock 9   # serialize slices (DVGA is single-threaded; keeps idx ranges unique)
 STATE=.learning_next_idx; START=$(cat "$STATE" 2>/dev/null || echo 100000)
